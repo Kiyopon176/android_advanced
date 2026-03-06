@@ -1,0 +1,11 @@
+package com.example.practice_3_1.domain.usecase
+
+import com.example.practice_3_1.domain.entity.Post
+import com.example.practice_3_1.domain.repository.PostRepository
+import javax.inject.Inject
+
+class GetPostsUseCase @Inject constructor(
+    private val repository: PostRepository
+) {
+    operator fun invoke(): List<Post> = repository.getPosts()
+}
