@@ -1,6 +1,8 @@
 package com.example.practice_3_1.di
 
+import android.app.Application
 import com.example.practice_3_1.MainActivity
+import dagger.BindsInstance
 import dagger.Component
 import javax.inject.Singleton
 
@@ -18,4 +20,11 @@ import javax.inject.Singleton
 )
 interface AppComponent {
     fun inject(activity: MainActivity)
+
+    @Component.Builder
+    interface Builder {
+        @BindsInstance
+        fun application(app: Application): Builder
+        fun build(): AppComponent
+    }
 }

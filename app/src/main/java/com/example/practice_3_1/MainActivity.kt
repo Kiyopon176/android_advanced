@@ -13,16 +13,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.practice_3_1.di.ViewModelFactory
 import com.example.practice_3_1.ui.PostViewModel
+import com.example.practice_3_1.ui.ocr.TextRecognizerActivity
 import com.example.practice_3_1.ui.theme.Practice_3_1Theme
 import javax.inject.Inject
 
@@ -40,6 +50,7 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: PostViewModel by viewModels { viewModelFactory }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         // Inject BEFORE super.onCreate so that viewModelFactory is ready
         (application as App).appComponent.inject(this)
@@ -50,25 +61,53 @@ class MainActivity : ComponentActivity() {
         setContent {
             Practice_3_1Theme {
                 val posts by viewModel.posts.observeAsState(emptyList())
+                val context = LocalContext.current
 
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    LazyColumn(contentPadding = PaddingValues(16.dp)) {
-                        items(posts) { post ->
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp)
-                            ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Text(
-                                        text = post.title,
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = post.body,
-                                        style = MaterialTheme.typography.bodyMedium
-                                    )
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    topBar = {
+                        TopAppBar(title = { Text("Posts") })
+                    },
+                    floatingActionButton = {
+                        FloatingActionButton(onClick = {
+                            context.startActivity(
+                                android.content.Intent(context, TextRecognizerActivity::class.java)
+                            )
+                        }) {
+                            Icon(
+                                imageVector = Icons.Filled.Search,
+                                contentDescription = "Распознать текст с камеры"
+                            )
+                        }
+                    }
+                ) { paddingValues ->
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                    ) {
+                        LazyColumn(
+                            modifier = Modifier.testTag("posts_list"),
+                            contentPadding = PaddingValues(16.dp)
+                        ) {
+                            items(posts) { post ->
+                                Card(
+                                    modifier = Modifier
+                                        .testTag("post_item")
+                                        .fillMaxWidth()
+                                        .padding(vertical = 8.dp)
+                                ) {
+                                    Column(modifier = Modifier.padding(16.dp)) {
+                                        Text(
+                                            text = post.title,
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = post.body,
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                    }
                                 }
                             }
                         }

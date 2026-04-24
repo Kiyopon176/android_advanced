@@ -3,8 +3,10 @@ package com.example.practice_3_1.ui
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.practice_3_1.domain.entity.Post
 import com.example.practice_3_1.domain.usecase.GetPostsUseCase
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -19,6 +21,8 @@ class PostViewModel @Inject constructor(
     val posts: LiveData<List<Post>> = _posts
 
     fun loadPosts() {
-        _posts.value = getPostsUseCase()
+        viewModelScope.launch {
+            _posts.value = getPostsUseCase()
+        }
     }
 }

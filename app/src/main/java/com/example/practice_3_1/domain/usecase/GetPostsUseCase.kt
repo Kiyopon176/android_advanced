@@ -7,5 +7,5 @@ import javax.inject.Inject
 class GetPostsUseCase @Inject constructor(
     private val repository: PostRepository
 ) {
-    operator fun invoke(): List<Post> = repository.getPosts()
+    suspend operator fun invoke(): List<Post> = repository.getPosts()
 }
