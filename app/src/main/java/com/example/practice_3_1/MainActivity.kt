@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -42,6 +43,10 @@ import javax.inject.Inject
  * Dagger injects [ViewModelFactory] via field injection (@Inject lateinit var).
  * The ViewModel is then obtained through the injected factory — no direct
  * instantiation of any dependency class occurs here.
+ *
+ * Deep-link support: myapp://posts  or  myapp://posts/{id}
+ * When opened via deep link the posts list is shown; if an id is provided
+ * in the path the matching post card is visually highlighted.
  */
 class MainActivity : ComponentActivity() {
 
@@ -57,6 +62,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         viewModel.loadPosts()
+
+        // Parse optional deep-link post id: myapp://posts/42  → deepLinkPostId = 42
+        val deepLinkPostId: Int? = intent?.data
+            ?.takeIf { it.scheme == "myapp" && it.host == "posts" }
+            ?.lastPathSegment
+            ?.toIntOrNull()
 
         setContent {
             Practice_3_1Theme {
@@ -91,11 +102,20 @@ class MainActivity : ComponentActivity() {
                             contentPadding = PaddingValues(16.dp)
                         ) {
                             items(posts) { post ->
+                                // Highlight the card that matches the deep-link id
+                                val isHighlighted = deepLinkPostId != null && post.id == deepLinkPostId
                                 Card(
                                     modifier = Modifier
                                         .testTag("post_item")
                                         .fillMaxWidth()
-                                        .padding(vertical = 8.dp)
+                                        .padding(vertical = 8.dp),
+                                    colors = if (isHighlighted) {
+                                        CardDefaults.cardColors(
+                                            containerColor = MaterialTheme.colorScheme.primaryContainer
+                                        )
+                                    } else {
+                                        CardDefaults.cardColors()
+                                    }
                                 ) {
                                     Column(modifier = Modifier.padding(16.dp)) {
                                         Text(

@@ -19,6 +19,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // ── Build flavors ────────────────────────────────────────────────────────
+    flavorDimensions += "env"
+    productFlavors {
+        // dev flavor: points to a local/mock server; .dev app ID so both can coexist on device
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            buildConfigField("String", "BASE_URL", "\"https://my-json-server.typicode.com/\"")
+        }
+        // prod flavor: points to the real production API
+        create("prod") {
+            dimension = "env"
+            buildConfigField("String", "BASE_URL", "\"https://jsonplaceholder.typicode.com/\"")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -37,6 +54,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources {
@@ -48,6 +66,9 @@ android {
 }
 
 dependencies {
+
+    // Domain module (entities, repository interface, use-cases)
+    implementation(project(":domain"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

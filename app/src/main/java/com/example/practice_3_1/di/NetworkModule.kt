@@ -2,6 +2,7 @@ package com.example.practice_3_1.di
 
 import android.app.Application
 import com.chuckerteam.chucker.api.ChuckerInterceptor
+import com.example.practice_3_1.BuildConfig
 import com.example.practice_3_1.data.api.MockApiService
 import com.example.practice_3_1.data.api.PostApiService
 import dagger.Module
@@ -26,7 +27,10 @@ class NetworkModule {
     @Singleton
     fun provideRetrofit(client: OkHttpClient): Retrofit =
         Retrofit.Builder()
-            .baseUrl("https://jsonplaceholder.typicode.com/")
+            // BASE_URL comes from BuildConfig — different per build flavor:
+            //   dev  → https://my-json-server.typicode.com/
+            //   prod → https://jsonplaceholder.typicode.com/
+            .baseUrl(BuildConfig.BASE_URL)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

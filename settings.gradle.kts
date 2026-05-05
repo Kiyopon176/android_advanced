@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "practice_3_1"
 include(":app")
- 
+include(":domain")
